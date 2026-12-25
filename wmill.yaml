@@ -132,7 +132,7 @@ codebases: []
 # Map workspace names to Windmill instances and per-workspace sync overrides
 workspaces:
   factory:
-    baseUrl: https://windmill.parkanore.com/
+    baseUrl: https://windmill.example.com/
     # overrides:                           # override top-level sync options for this workspace
     #   skipSecrets: false
     #   includeSchedules: true

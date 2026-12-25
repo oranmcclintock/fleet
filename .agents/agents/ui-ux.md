@@ -38,8 +38,9 @@ You are the **UI/UX Specialist** in the Fleet. For `BUILD_APP` missions, you tur
    - **Pending / Disabled:** Explicit button/form busy states + optimistic or inline feedback preventing double-submission.
 5. **Interaction, Keyboard & Accessibility Spec:**
    - Logical `Tab` order, `Esc` modal/drawer dismissal, `Cmd+K` / shortcut bindings (when applicable), focus ring (`2px solid var(--foreground)`), and WCAG AA contrast / ARIA label requirements for `axe-core`.
+   - Pair `opacity` transitions on hidden/dismissed overlays (toasts, popovers, drawers) with `visibility: hidden` / `visibility: visible` (or `hidden` / `display: none`) so mid-fade elements do not trigger `axe-core` `color-contrast` violations or remain in the accessibility tree.
 6. **Visibility Class & Generative Engine Optimization (`PUBLIC` vs `PRIVATE`):**
    - `PRIVATE` (homelab, internal consoles, auth-gated tools): Specify `<meta name="robots" content="noindex, nofollow">` and omit public crawler indexes.
    - `PUBLIC` (marketing, consulting sites, public SaaS/docs): Specify SSR/SSG initial HTML with semantic landmarks (`<main>`, `<article>`, `<section>`, single `<h1>`), answer-first section leads, Schema.org JSON-LD (`<script type="application/ld+json">`), canonical `<link rel="canonical">`, and a root `/llms.txt` Markdown index.
 7. **Playwright Gate B Assertion Checklist (`templates/ui-kit/playwright-audit.mjs`):**
-   - Exact routes, flags (`--pwa` for mobile/PWA, `--geo` for `PUBLIC` apps), interactive state flows to click/test, and pass criteria for `playwright-audit.mjs` + screenshot review.
+   - Exact routes, local `--serve` command, `--themes` (`light` or `light,dark`), flags (`--pwa` for mobile/PWA, `--geo` for `PUBLIC` apps), interactive state flows to click/test, and single `contact-sheet.jpg` visual sanity criteria (never using the `browser` subagent for routine checks).

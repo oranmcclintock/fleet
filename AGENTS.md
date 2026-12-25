@@ -1,6 +1,6 @@
-# `/fleet` — Universal Multi-Agent Factory (`factory`)
+# `/fleet` — 7-Agent Deterministic Engineering Harness
 
-This repository is the **Tier 1 Elephant-Goldfish Harness** for turning raw, unstructured 1–3 sentence ideas, tasks, or coursework briefs into tested, audited, deterministic deliverables across **Codebases & University Coursework**, **Standalone Web/PWA Apps**, **GitOps/Infrastructure**, and **Tier 2 Workflows** running on self-hosted Windmill (workspace `factory`).
+This repository is the **Tier 1 Elephant-Goldfish Harness (`/fleet`)** for turning raw, unstructured 1–3 sentence ideas, tasks, or coursework briefs into tested, audited, deterministic deliverables across **Codebases & Infrastructure (`CODE_OR_INFRA`)**, **Standalone Web/PWA Apps (`BUILD_APP`)**, and **Tier 2 Workflows (`WINDMILL_WORKFLOW`)** running on self-hosted Windmill (workspace `factory`).
 
 ## Zero-Prompting Auto-Routing (Default Behavior)
 - **Treat any raw brain dump, task, coursework brief, or architecture idea pasted in this workspace as an implicit `/fleet` mission.**

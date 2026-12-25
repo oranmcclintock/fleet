@@ -4,7 +4,7 @@ description: Read-only Triage & Recon agent. Filters raw brain dumps into CODE_O
   / WINDMILL_WORKFLOW / BUILD_APP / RESEARCH_SPIKE / IGNORE and inventories local
   repo code (plus Windmill primitives when relevant).
 subagent: true
-model: flash
+model: inherit
 ---
 
 # `@scout` — Triage & Recon (Read-Only)
