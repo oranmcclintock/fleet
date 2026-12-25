@@ -37,7 +37,7 @@ Timeless, high-contrast monochrome editorial/terminal design system inspired by 
 
 ## 3. Canonical Layout Shells & Component Grammar
 - **`ConsoleShell`:** Fixed `220px–240px` left sidebar (`1px` right border, `2px` left active indicator bar) + `48px` topbar (`1px` bottom border, monospace breadcrumb, `Cmd+K` badge) + fluid main canvas (`max-w-7xl`).
-- **`CenteredFormShell`:** Centered `max-w-xl` single-column container for focused forms and Windmill Suspend/Approval gates (scannable summary at top, pre-filled inputs, concrete action labels, safe defaults).
+- **`CenteredFormShell`:** Centered `max-w-xl` single-column container for focused forms and approval gates (scannable summary at top, pre-filled inputs, concrete action labels, safe defaults).
 - **`DetailSplitShell`:** Breadcrumb topbar + `2:1` asymmetric split (`min-w-0` primary detail/logs pane on left, `320px–360px` metadata/actions rail on right; collapses to single stack below `1024px`).
 - **Required Blocks:** `DataTable` (`36px–40px` rows, horizontal `1px` dividers only, `6px` status dot + mono label), `StatCard`, `CodeBlock` (header strip + line-number gutter), `EmptyState` (`1px dashed var(--border)`), `ErrorState` (`3px` `--destructive` left bar + stderr/trace well + `Retry`).
 

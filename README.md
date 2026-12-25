@@ -2,7 +2,7 @@
 
 Deterministic 7-agent engineering harness (`/fleet`) with blind test authoring, property-based Gate A, and live Gate B verification.
 
-Paste a short task, bug report, infrastructure change, or app spec in any repository wired to this harness. The Commander routes the work across `CODE_OR_INFRA`, `WINDMILL_WORKFLOW`, and `BUILD_APP`, compiles a blueprint for approval, builds against immutable blind tests, verifies offline and live, and audits the result in a clean context.
+Paste a short task, bug report, infrastructure change, or app spec in any repository wired to this harness. The Commander routes the work across `CODE_OR_INFRA`, `BUILD_APP`, and coursework deliverables, compiles a blueprint for approval, builds against immutable blind tests, verifies offline and live, and audits the result in a clean context.
 
 ## Architecture
 
@@ -18,13 +18,13 @@ Paste a short task, bug report, infrastructure change, or app spec in any reposi
 
 ## How the harness works
 
-`/fleet` uses an Elephant-Goldfish orchestration model (`.agents/skills/fleet/SKILL.md`). The main Antigravity session acts as the Elephant, holding global state in `ELEPHANT_STATE.md` on multi-step missions while delegating atomic work to 7 specialized subagents (all set to `model: inherit` to respect your active session quota) and scoped `TypeName: "self"` Goldfish workers:
+`/fleet` uses an Elephant-Goldfish orchestration model (`.agents/skills/fleet/SKILL.md`). The main session acts as the Elephant, holding global state in `ELEPHANT_STATE.md` on multi-step missions while delegating atomic work to 7 specialized subagents (all set to `model: inherit` to respect your active session quota) and scoped `TypeName: "self"` Goldfish workers:
 
-- `@scout`: read-only triage, targeted repo recon, and secret-key audit. Routes work into `CODE_OR_INFRA`, `WINDMILL_WORKFLOW`, or `BUILD_APP`.
+- `@scout`: read-only triage, targeted repo recon, and secret-key audit. Routes work into `CODE_OR_INFRA` or `BUILD_APP`.
 - `@architect`: compiles a domain-locked blueprint with exact wire schemas, formal invariants, and a parallel task queue. Pauses once for Go/No-Go before any files change.
 - `@ui-ux`: specifies layout shells, component trees, 5-state matrices (populated, loading, empty, error, pending), and WCAG AA rules for `BUILD_APP`.
 - `@ios-pwa`: enforces iOS Safari and standalone PWA rules (`100dvh`, `>=16px` inputs, safe-area insets, manifest validation).
-- `@builder`: authors Windmill Python 3.13 Workflows as Code drafts via MCP, runs mock tests, inspects logs, and self-repairs up to 3 times.
+- `@builder`: parallel implementer and self-repairer role for executing approved blueprints against immutable blind tests.
 - `@red-team`: clean-context adversarial auditor that checks diffs, verbatim Gate A/B proofs, doc-vs-code parity, and security rules. Issues `PASS`, `CONDITIONAL PASS`, or `BLOCK`.
 - `@evolver`: post-mortem agent that turns repair loops, `BLOCK` verdicts, and user critiques into minimal 1-3 line rule patches for `META_RULES.md` or the target repo's `AGENTS.md` (never auto-pushes).
 
@@ -43,7 +43,7 @@ Everything in `/fleet` is plain Markdown and small standalone scripts, so you ca
 
 - **Agent prompts:** Edit `.agents/agents/*.md` to change how any of the 7 roles reasons, audits, or formats output. Frontmatter intentionally omits `tools:` so subagents inherit your session's registered tools cleanly.
 - **Orchestration loop:** Edit `.agents/skills/fleet/SKILL.md` to adjust the 7-step state machine, approval gates, or domain buckets.
-- **Global rules:** Edit `META_RULES.md` to add or remove engineering guardrails (GitOps, Windmill WAC, verification gates, anti-slop).
+- **Global rules:** Edit `META_RULES.md` to add or remove engineering guardrails (GitOps, verification gates, anti-slop, privacy).
 - **UI design system:** Edit `STYLE_BIBLE.md` and `templates/ui-kit/tokens.css` if you want a different default palette or typography scale than Manpage Paper & Ink.
 - **Per-repo onboarding:** Drop one of `templates/repo-agents/AGENTS.{app,infra,uni}.md` into any target repository to wire it into `/fleet`.
 
@@ -51,30 +51,29 @@ Everything in `/fleet` is plain Markdown and small standalone scripts, so you ca
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/oranmcclintock/windmill-factory.git ~/windmill-factory
+   git clone https://github.com/oranmcclintock/fleet.git ~/fleet
    ```
 2. Symlink the agents and skills globally so `/fleet` works in every repository:
    ```bash
    mkdir -p ~/.gemini/config/skills
-   ln -s ~/windmill-factory/.agents/agents ~/.gemini/agents
-   ln -s ~/windmill-factory/.agents/skills/fleet ~/.gemini/config/skills/fleet
-   ln -s ~/windmill-factory/.agents/skills/humanizer ~/.gemini/config/skills/humanizer
-   ln -s ~/windmill-factory/.agents/skills/find-skills ~/.gemini/config/skills/find-skills
+   ln -s ~/fleet/.agents/agents ~/.gemini/agents
+   ln -s ~/fleet/.agents/skills/fleet ~/.gemini/config/skills/fleet
+   ln -s ~/fleet/.agents/skills/humanizer ~/.gemini/config/skills/humanizer
+   ln -s ~/fleet/.agents/skills/find-skills ~/.gemini/config/skills/find-skills
    ```
 3. Optional (for UI visual verification on non-Node apps): bootstrap the shared `playwright-core` cache once (uses system Chromium, no 400 MB browser download):
    ```bash
    mkdir -p ~/.cache/fleet-playwright
    npm --prefix ~/.cache/fleet-playwright install playwright-core @axe-core/playwright
    ```
-4. Optional (for Windmill Tier 2 workflows): install `wmill` and `ruff`, configure `.agents/mcp_config.json` (gitignored), and update `wmill.yaml` with your Windmill URL.
-5. Copy a starter template from `templates/repo-agents/` into a target repo as `AGENTS.md`, open Antigravity, and run `/fleet <your task>`.
+4. Copy a starter template from `templates/repo-agents/` into a target repo as `AGENTS.md`, open Antigravity, and run `/fleet <your task>`.
 
 ## Repository map
 
 | Path | Role |
 | :--- | :--- |
 | `AGENTS.md` | Root router and progressive context index |
-| `META_RULES.md` | Engineering, GitOps, Windmill WAC, verification, and privacy guardrails |
+| `META_RULES.md` | Engineering, GitOps, verification, anti-slop, and privacy guardrails |
 | `STYLE_BIBLE.md` | Manpage Paper & Ink design system (OKLCH tokens, grid, anti-slop rules) |
 | `.agents/skills/fleet/SKILL.md` | 7-step Commander state machine |
 | `.agents/skills/humanizer/SKILL.md` | Prose cleanup rules for user-facing docs and copy |
@@ -83,8 +82,6 @@ Everything in `/fleet` is plain Markdown and small standalone scripts, so you ca
 | `templates/ui-kit/` | `tokens.css`, `BLOCKS.md`, and `playwright-audit.mjs` (Gate B visual audit) |
 | `templates/infra-kit/` | `gate-a-k8s.sh` (offline K8s/Helm/PromQL/secret check) |
 | `templates/repo-agents/` | Drop-in `AGENTS.md` templates for apps, infra, and coursework |
-| `f/` | Windmill Tier 2 workflow scripts synced via `wmill.yaml` |
-| `reference/windmill-skills/` | On-demand Windmill reference docs (not auto-loaded) |
 
 ## License
 
