@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Validate agent and skill frontmatter
+        run: |
+          python3 - <<'PY'
+          import glob, sys, yaml
+
+          errors = []
+
+          def parse_frontmatter(path):
+              with open(path, encoding="utf-8") as f:
+                  text = f.read()
+              if not text.startswith("---\n"):
+                  return None, "missing opening --- frontmatter"
+              parts = text.split("\n---\n", 1)
+              if len(parts) != 2:
+                  return None, "missing closing --- frontmatter"
+              try:
+                  data = yaml.safe_load(parts[0][4:])
+              except yaml.YAMLError as exc:
+                  return None, f"invalid YAML: {exc}"
+              if not isinstance(data, dict):
+                  return None, "frontmatter is not a mapping"
+              return data, None
+
+          agent_files = sorted(glob.glob(".agents/agents/*.md"))
+          if not agent_files:
+              errors.append("no agent definitions found in .agents/agents/*.md")
+          for path in agent_files:
+              data, err = parse_frontmatter(path)
+              if err:
+                  errors.append(f"{path}: {err}")
+                  continue
+              for key in ("name", "description"):
+                  if not isinstance(data.get(key), str) or not data[key].strip():
+                      errors.append(f"{path}: missing or empty '{key}'")
+              if data.get("subagent") is not True:
+                  errors.append(f"{path}: 'subagent' must be true")
+              if data.get("model") != "inherit":
+                  errors.append(f"{path}: 'model' must be 'inherit'")
+              if "tools" in data:
+                  errors.append(f"{path}: 'tools' frontmatter key is forbidden")
+
+          skill_files = sorted(glob.glob(".agents/skills/*/SKILL.md"))
+          if not skill_files:
+              errors.append("no skill definitions found in .agents/skills/*/SKILL.md")
+          for path in skill_files:
+              data, err = parse_frontmatter(path)
+              if err:
+                  errors.append(f"{path}: {err}")
+                  continue
+              for key in ("name", "description"):
+                  if not isinstance(data.get(key), str) or not data[key].strip():
+                      errors.append(f"{path}: missing or empty '{key}'")
+
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Validated {len(agent_files)} agents and {len(skill_files)} skills.")
+          PY
+
+      - name: Validate tracked JSON and YAML files
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys, yaml
+
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          checked = 0
+          for path in files:
+              if path.endswith(".json"):
+                  with open(path, encoding="utf-8") as f:
+                      json.load(f)
+                  checked += 1
+              elif path.endswith((".yml", ".yaml")):
+                  with open(path, encoding="utf-8") as f:
+                      list(yaml.safe_load_all(f))
+                  checked += 1
+          print(f"Validated {checked} JSON/YAML files.")
+          PY
+
+      - name: Syntax check shell and Node scripts
+        run: |
+          bash -n templates/infra-kit/gate-a-k8s.sh
+          node --check templates/ui-kit/playwright-audit.mjs
+
+      - name: Lint Python files (if present)
+        run: |
+          if git ls-files '*.py' | grep -q .; then
+            python3 -m pip install --quiet ruff
+            ruff check .
+          else
+            echo "No tracked Python files to lint."
+          fi
+
+      - name: Check docs and privacy hygiene
+        run: |
+          if grep -n '—' README.md; then
+            echo "ERROR: em dash found in README.md" >&2
+            exit 1
+          fi
+          if git grep -nE '/home/[A-Za-z0-9_.-]+/' -- ':!.gitignore' ':!META_RULES.md' ':!.agents/agents/evolver.md' ':!.agents/agents/red-team.md'; then
+            echo "ERROR: personal /home/ path found in tracked files" >&2
+            exit 1
+          fi
+          echo "Docs and privacy hygiene checks passed."
